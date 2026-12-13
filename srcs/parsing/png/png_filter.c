@@ -12,7 +12,7 @@
 
 #include "png_parser.h"
 
-void	apply_png_filter(uint8_t *image_data, t_png_info *infos,
+int	apply_png_filter(uint8_t *image_data, t_png_info *infos,
 	uint8_t bpp, uint32_t stride)
 {
 	uint32_t	y;
@@ -22,7 +22,7 @@ void	apply_png_filter(uint8_t *image_data, t_png_info *infos,
 	y = (uint32_t)(-1);
 	while (++y < infos->height)
 	{
-		scanline = image_data + y * stride;
+		scanline = image_data + (size_t)y * stride;
 		prev = NULL;
 		if (y != 0)
 			prev = (scanline - stride + 1);
@@ -37,6 +37,7 @@ void	apply_png_filter(uint8_t *image_data, t_png_info *infos,
 		else if (scanline[0] == 4)
 			png_filter_paeth(scanline + 1, prev, infos->width * bpp, bpp);
 		else
-			ft_printf("Invalid png filter type: %d\n", scanline[0]);
+			return (print_err_png("Invalid png filter type"));
 	}
+	return (0);
 }

@@ -57,7 +57,7 @@ SRCS     = fd/ft_putchar_fd.c fd/ft_putendl_fd.c fd/ft_putnbr_fd.c fd/ft_putstr_
 		   maths/abs.c \
            parsing/png/bit_stream.c parsing/png/dynamic_huffman_block.c parsing/png/parse_png_header.c parsing/png/png_filters.c parsing/png/decode_deflate_utils.c \
            parsing/png/generate_huffman_codes.c parsing/png/parse_png_idat.c parsing/png/read_deflate.c parsing/png/decode_table.c parsing/png/huffman_table.c parsing/png/parse_png_utils.c parsing/png/zlib_block.c \
-           parsing/png/decompress_data.c parsing/png/parse_png.c parsing/png/png_debug.c parsing/png/decompress_data_utils.c parsing/png/parse_png_chunk.c parsing/png/png_filter.c
+           parsing/png/decompress_data.c parsing/png/parse_png.c parsing/png/png_debug.c parsing/png/decompress_data_utils.c parsing/png/parse_png_chunk.c parsing/png/png_filter.c parsing/png/deflate_blocks.c
 
 # Object files directory
 OBJ_DIR  = .obj/

@@ -25,33 +25,47 @@
  * Good Luck brave warrior — abandon hope, ye who decode here.
  */
 
+static int	alloc_code_tables(uint8_t **lengths, uint16_t **codes,
+	uint32_t size)
+{
+	*lengths = malloc(size * sizeof(uint8_t));
+	*codes = malloc(size * sizeof(uint16_t));
+	if (!*lengths || !*codes)
+	{
+		free(*lengths);
+		free(*codes);
+		return (print_err_png(PNG_ERROR_MEM));
+	}
+	return (0);
+}
+
 static int	get_huffman_table(t_bit_stream *stream,
 	t_huffman_table *huffman_table, const t_deflate_num_tables ntbl)
 {
 	uint8_t			code_length_codes[19];
 	uint16_t		code_length_huffman_codes[19];
 	t_huffman_data	hclen_data;
-	uint8_t			*all_code_lengths;
-	uint16_t		*all_code;
+	uint8_t			*lens;
+	uint16_t		*codes;
 
 	read_code_lengh(code_length_codes, ntbl.hclen, stream);
 	generate_huffman_codes(code_length_codes, code_length_huffman_codes, 19,
 		MAX_CODE_LENGTH_TABLE);
 	hclen_data = (t_huffman_data){.code_lengths = code_length_codes,
 		.codes = code_length_huffman_codes, .num_symbols = 19, .table = NULL};
-	all_code_lengths = malloc((ntbl.hlit + ntbl.hdist) * sizeof(uint8_t));
-	all_code = malloc((ntbl.hlit + ntbl.hdist) * sizeof(uint16_t));
-	if (decode_code_lengths(all_code_lengths, ntbl.hlit + ntbl.hdist,
+	if (alloc_code_tables(&lens, &codes, ntbl.hlit + ntbl.hdist) == -1)
+		return (-1);
+	if (decode_code_lengths(lens, ntbl.hlit + ntbl.hdist,
 			&hclen_data, stream) == -1)
 	{
-		free(all_code_lengths);
-		free(all_code);
+		free(lens);
+		free(codes);
 		return (print_err_png("Failed to decode code lengths"));
 	}
-	huffman_table->hlit = (t_huffman_data){.code_lengths = all_code_lengths,
-		.codes = all_code, .num_symbols = ntbl.hlit, .table = ntbl.table_lit};
-	huffman_table->hdist = (t_huffman_data){all_code_lengths + ntbl.hlit,
-		all_code + ntbl.hlit, ntbl.hdist, ntbl.table_dist};
+	huffman_table->hlit = (t_huffman_data){.code_lengths = lens,
+		.codes = codes, .num_symbols = ntbl.hlit, .table = ntbl.table_lit};
+	huffman_table->hdist = (t_huffman_data){lens + ntbl.hlit,
+		codes + ntbl.hlit, ntbl.hdist, ntbl.table_dist};
 	return (0);
 }
 

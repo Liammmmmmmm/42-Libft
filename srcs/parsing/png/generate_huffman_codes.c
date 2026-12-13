@@ -33,15 +33,10 @@ static inline void	count_code_lengths(const uint8_t *code_lengths,
 	i = 0;
 	while (i < num_symbols)
 	{
-		if (code_lengths[i] > 0)
-		{
-			if (code_lengths[i] > max_bits)
-			{
-				ft_printf("Invalid code length: %u\n", code_lengths[i]);
-				continue ;
-			}
+		if (code_lengths[i] > max_bits)
+			ft_printf("Invalid code length: %u\n", code_lengths[i]);
+		else if (code_lengths[i] > 0)
 			bl_count[code_lengths[i]]++;
-		}
 		i++;
 	}
 }

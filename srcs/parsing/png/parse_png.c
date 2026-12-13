@@ -28,8 +28,7 @@ int	get_png_file(t_bin *bin, t_image *img)
 		return (-1);
 	if (read_first_png_chunk(bin, &i, &png) == -1)
 		return (print_err_png(PNG_ERROR_GET_IHDR));
-	read_idat_chunks(bin, &i, img, &png);
-	return (0);
+	return (read_idat_chunks(bin, &i, img, &png));
 }
 
 int	parse_png(const char *filename, t_image *img)
@@ -40,8 +39,12 @@ int	parse_png(const char *filename, t_image *img)
 		return (-1);
 	if (!read_bin_file(&bin, filename))
 		return (print_err_png("Error reading png file."));
+	img->rgba = NULL;
 	if (get_png_file(&bin, img) == -1)
+	{
+		free(bin.data);
 		return (-1);
+	}
 	free(bin.data);
 	return (0);
 }

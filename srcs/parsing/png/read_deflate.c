@@ -38,29 +38,29 @@ static int	reading_loop(t_bit_stream *stream,
 	t_huffman_lookup_entry *table_lit, t_huffman_lookup_entry *table_dist,
 	t_bin_cursor *out_buf)
 {
-	uint8_t																bfinal;
-	uint8_t																btype;
+	uint8_t	bfinal;
+	uint8_t	btype;
+	int		ret;
 
 	bfinal = 0;
-	while (bfinal == 0)
+	ret = 0;
+	while (bfinal == 0 && ret == 0)
 	{
 		bfinal = read_bits(stream, 1);
 		btype = read_bits(stream, 2);
+		ret = -1;
 		if (btype == 0)
-			ft_printf("[UNSUPPORTED] uncompressed bitstream\n");
+			ret = handle_stored_block(stream, out_buf);
 		else if (btype == 1)
-			ft_printf("[UNSUPPORTED] fixed huffman block\n");
+			ret = handle_fixed_huffman_block(stream, out_buf, table_lit,
+					table_dist);
 		else if (btype == 2)
-		{
-			if (handle_dynamic_huffman_block(stream, out_buf, table_lit,
-					table_dist) == -1)
-				return (free_tables_and_data(PNG_ERROR_MEM, table_lit,
-						table_dist, out_buf->data.data));
-		}
-		else
-			return (free_tables_and_data(PNG_ERROR_MEM, table_lit, table_dist,
-					out_buf->data.data));
+			ret = handle_dynamic_huffman_block(stream, out_buf, table_lit,
+					table_dist);
 	}
+	if (ret == -1 || out_buf->cursor != out_buf->data.size)
+		return (free_tables_and_data("Invalid or truncated png image data",
+				table_lit, table_dist, out_buf->data.data));
 	return (0);
 }
 
@@ -76,7 +76,11 @@ t_rgba	*decoded_to_rgba(t_png_info *infos, t_bin_cursor *out_buf)
 		print_err_png("Unsupported color type or bit depth");
 		return (NULL);
 	}
-	apply_png_filter(out_buf->data.data, infos, bpp, stride);
+	if (apply_png_filter(out_buf->data.data, infos, bpp, stride) == -1)
+	{
+		free(out_buf->data.data);
+		return (NULL);
+	}
 	res = extract_rgba(out_buf->data.data, infos, bpp, stride);
 	free(out_buf->data.data);
 	if (!res)
@@ -96,8 +100,8 @@ int	read_deflate_headers(t_bit_stream *stream, t_png_info *infos,
 	if (bytes_per_line < 0)
 		return (print_err_png("Unsupported color type"));
 	out_buf.cursor = 0;
-	out_buf.data.size = infos->height * (1 + bytes_per_line);
-	out_buf.data.data = malloc(infos->height * (1 + bytes_per_line));
+	out_buf.data.size = (size_t)infos->height * (1 + bytes_per_line);
+	out_buf.data.data = malloc(out_buf.data.size);
 	table_lit = malloc((1 << MAX_LOOKUP_BITS) * sizeof(t_huffman_lookup_entry));
 	table_dist = malloc((1 << MAX_LOOKUP_BITS) * sizeof(t_huffman_lookup_entry))
 		;

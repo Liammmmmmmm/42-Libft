@@ -29,6 +29,23 @@ static int	free_chunk_ret(t_png_chunk *png_chunk)
 	return (-1);
 }
 
+static int	check_ihdr(t_png_info *png)
+{
+	if (png->width == 0 || png->height == 0
+		|| png->width > PNG_MAX_DIMENSION || png->height > PNG_MAX_DIMENSION)
+		return (print_err_png("Unsupported png dimensions"));
+	if (png->depth != 8)
+		return (print_err_png("Unsupported png bit depth (only 8 bits)"));
+	if (png->color_type != 0 && png->color_type != 2
+		&& png->color_type != 4 && png->color_type != 6)
+		return (print_err_png("Unsupported png color type"));
+	if (png->compression != 0 || png->filter != 0)
+		return (print_err_png("Invalid png compression or filter method"));
+	if (png->interlace != 0)
+		return (print_err_png("Interlaced png are not supported"));
+	return (0);
+}
+
 static int	read_ihdr2(t_bin *chunk_data, size_t *y, t_png_info *png)
 {
 	if (read_uint8_move(chunk_data, y, &png->compression) == -1)
@@ -64,5 +81,5 @@ int	read_first_png_chunk(t_bin *bin, size_t *i, t_png_info *png)
 	if (read_ihdr2(&chunk_data, &y, png) == -1)
 		return (free_chunk_ret(&png_chunk));
 	free(png_chunk.data);
-	return (0);
+	return (check_ihdr(png));
 }

@@ -12,10 +12,25 @@
 
 #include "png_parser.h"
 
-int	get_png_chunk(t_bin *bin, size_t *i, t_png_chunk *chunk)
+static int	read_chunk_data(t_bin *bin, size_t *i, t_png_chunk *chunk)
 {
 	uint32_t	y;
 
+	y = 0;
+	while (y < chunk->data_length)
+	{
+		if (read_uint8_move(bin, i, &chunk->data[y]) == -1)
+		{
+			free(chunk->data);
+			return (print_err_png(PNG_ERROR_CHUNK_DATA));
+		}
+		y++;
+	}
+	return (0);
+}
+
+int	get_png_chunk(t_bin *bin, size_t *i, t_png_chunk *chunk)
+{
 	ft_bzero(chunk, sizeof(t_png_chunk));
 	if (read_uint32_move(bin, i, &chunk->data_length) == -1)
 		return (print_err_png(PNG_ERROR_GLOBAL));
@@ -25,13 +40,8 @@ int	get_png_chunk(t_bin *bin, size_t *i, t_png_chunk *chunk)
 		chunk->data = malloc(chunk->data_length * sizeof(uint8_t));
 	if (chunk->data_length && !chunk->data)
 		return (print_err_png(PNG_ERROR_MEM));
-	y = 0;
-	while (y < chunk->data_length)
-	{
-		if (read_uint8_move(bin, i, &chunk->data[y]) == -1)
-			return (print_err_png(PNG_ERROR_CHUNK_DATA));
-		y++;
-	}
+	if (read_chunk_data(bin, i, chunk) == -1)
+		return (-1);
 	if (read_uint32_move(bin, i, &chunk->crc32) == -1)
 	{
 		free(chunk->data);

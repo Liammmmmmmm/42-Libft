@@ -35,6 +35,11 @@ corrupted ?"
 
 # define MAX_LOOKUP_BITS 12
 
+# define PNG_MAX_DIMENSION 16384
+
+# define FIXED_NUM_LIT 288
+# define FIXED_NUM_DIST 32
+
 typedef struct s_rgba
 {
 	unsigned char	r;
@@ -139,7 +144,7 @@ void		png_filter_average(uint8_t *data, const uint8_t *prev, size_t len,
 				uint8_t bpp);
 void		png_filter_up(uint8_t *data, const uint8_t *prev, size_t len);
 void		png_filter_sub(uint8_t *data, size_t len, uint8_t bpp);
-void		apply_png_filter(uint8_t *image_data, t_png_info *infos,
+int			apply_png_filter(uint8_t *image_data, t_png_info *infos,
 				uint8_t bpp, uint32_t stride);
 
 void		print_ihdr_chunk(t_png_info *png);
@@ -206,6 +211,10 @@ int			read_deflate_headers(t_bit_stream *stream, t_png_info *infos,
 int			handle_dynamic_huffman_block(t_bit_stream *stream,
 				t_bin_cursor *out_buf, t_huffman_lookup_entry *table_lit,
 				t_huffman_lookup_entry *table_dist);
+int			handle_fixed_huffman_block(t_bit_stream *stream,
+				t_bin_cursor *out_buf, t_huffman_lookup_entry *table_lit,
+				t_huffman_lookup_entry *table_dist);
+int			handle_stored_block(t_bit_stream *stream, t_bin_cursor *out);
 
 int			parse_png(const char *filename, t_image *img);
 

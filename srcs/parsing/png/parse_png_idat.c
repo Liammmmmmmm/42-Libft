@@ -53,6 +53,7 @@ static int	while_chunks(t_bin *bin, size_t *i, t_png_chunk *png_chunk,
 	if (get_png_chunk(bin, i, png_chunk) == -1)
 		return (-1);
 	while (is_chunk_name(png_chunk->type_c, "IDAT")
+		|| is_chunk_name(png_chunk->type_c, "PLTE")
 		|| ft_islowercase(png_chunk->type_c[0]))
 	{
 		if (is_chunk_name(png_chunk->type_c, "IDAT"))

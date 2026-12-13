@@ -39,7 +39,7 @@ static inline int	repeat_code(t_bit_stream *stream, t_huffman_table *table,
 	if (dist_sym < 0)
 		return (print_err_png("Invalid dist symbol"));
 	distance = decode_distance(dist_sym, stream);
-	if (distance > out->cursor)
+	if (distance == 0 || distance > out->cursor)
 		return (print_err_png("Invalid distance"));
 	ft_memcpy(&out->data.data[out->cursor],
 		&out->data.data[out->cursor - distance],

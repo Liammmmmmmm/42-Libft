@@ -64,8 +64,8 @@ static t_rgba	get_pixel_rgva(uint8_t *pixels, uint8_t bpp, uint32_t x)
 		res = (t_rgba){.r = pixels[x],
 			.g = pixels[x], .b = pixels[x], .a = 255};
 	else if (bpp == 2)
-		res = (t_rgba){.r = pixels[x],
-			.g = pixels[x], .b = pixels[x], .a = pixels[x * 2 + 1]};
+		res = (t_rgba){.r = pixels[x * 2],
+			.g = pixels[x * 2], .b = pixels[x * 2], .a = pixels[x * 2 + 1]};
 	else
 	{
 		res = (t_rgba){.r = pixels[x * bpp + 0],
@@ -86,16 +86,16 @@ t_rgba	*extract_rgba(uint8_t *image_data, t_png_info *infos,
 
 	if (bpp != 1 && bpp != 2 && bpp != 3 && bpp != 4)
 		return (err_extract("Unsupported png bpp."));
-	out = malloc(infos->width * infos->height * sizeof(t_rgba));
+	out = malloc((size_t)infos->width * infos->height * sizeof(t_rgba));
 	if (!out)
 		return (err_extract(PNG_ERROR_MEM));
 	y = (uint32_t)(-1);
 	while (++y < infos->height)
 	{
-		pixels = (image_data + (infos->height - y - 1) * stride) + 1;
+		pixels = (image_data + (size_t)(infos->height - y - 1) * stride) + 1;
 		x = (uint32_t)(-1);
 		while (++x < infos->width)
-			out[y * infos->width + x] = get_pixel_rgva(pixels, bpp, x);
+			out[(size_t)y * infos->width + x] = get_pixel_rgva(pixels, bpp, x);
 	}
 	return (out);
 }
