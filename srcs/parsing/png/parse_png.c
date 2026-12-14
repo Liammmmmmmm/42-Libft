@@ -6,7 +6,7 @@
 /*   By: lilefebv <lilefebv@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/11 17:42:51 by lilefebv          #+#    #+#             */
-/*   Updated: 2025/10/22 17:33:25 by lilefebv         ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 19:25:14 by lilefebv         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,4 +47,12 @@ int	parse_png(const char *filename, t_image *img)
 	}
 	free(bin.data);
 	return (0);
+}
+
+void	free_png(t_image *img)
+{
+	if (!img)
+		return ;
+	free(img->rgba);
+	img->rgba = NULL;
 }

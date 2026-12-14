@@ -6,7 +6,7 @@
 /*   By: lilefebv <lilefebv@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/17 09:08:30 by lilefebv          #+#    #+#             */
-/*   Updated: 2025/07/28 19:06:59 by lilefebv         ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 20:00:08 by lilefebv         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,7 +92,7 @@ t_rgba	*extract_rgba(uint8_t *image_data, t_png_info *infos,
 	y = (uint32_t)(-1);
 	while (++y < infos->height)
 	{
-		pixels = (image_data + (size_t)(infos->height - y - 1) * stride) + 1;
+		pixels = image_data + y * stride + 1;
 		x = (uint32_t)(-1);
 		while (++x < infos->width)
 			out[(size_t)y * infos->width + x] = get_pixel_rgva(pixels, bpp, x);

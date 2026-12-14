@@ -6,7 +6,7 @@
 /*   By: lilefebv <lilefebv@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/11 16:45:08 by lilefebv          #+#    #+#             */
-/*   Updated: 2025/10/22 17:49:51 by lilefebv         ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 19:24:00 by lilefebv         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -217,6 +217,7 @@ int			handle_fixed_huffman_block(t_bit_stream *stream,
 int			handle_stored_block(t_bit_stream *stream, t_bin_cursor *out);
 
 int			parse_png(const char *filename, t_image *img);
+void		free_png(t_image *img);
 
 #ifdef __cplusplus
 }
